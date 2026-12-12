@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>PowerReady Health – Patient Emergency Plan Builder</title>
+<style>
+:root{--ink:#1d2433;--muted:#5b6577;--line:#d7dce5;--accent:#0b6e4f;--warn:#b3261e;--bg:#f6f7f9}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+header strong{color:var(--accent)}
+main{max-width:860px;margin:0 auto;padding:20px}
+.notice{background:#fff8e6;border:1px solid #f0d58c;padding:12px 14px;border-radius:8px;font-size:14px;margin-bottom:18px}
+fieldset{background:#fff;border:1px solid var(--line);border-radius:10px;margin:0 0 16px;padding:14px 16px}
+legend{font-weight:700;padding:0 6px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.req::after{content:" *";color:var(--warn)}
+input[type=text],input[type=tel],input[type=date],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
+textarea{min-height:64px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.checks label{display:inline-flex;align-items:center;gap:6px;font-weight:400;margin:6px 16px 0 0}
+.equip{border-top:1px dashed var(--line);margin-top:10px;padding-top:4px}
+.missing{border-color:var(--warn)!important;background:#fff5f5}
+.bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;background:var(--accent);color:#fff}
+button.secondary{background:#e8ebf0;color:var(--ink)}
+#result{max-width:860px;margin:0 auto 10px;padding:0 20px}
+.err{background:#fff5f5;border:1px solid #f2b8b5;color:var(--warn);padding:12px 14px;border-radius:8px}
+.ok{background:#eef8f3;border:1px solid #9fd3bb;color:var(--accent);padding:12px 14px;border-radius:8px}
+#printArea{display:none}
+@media (max-width:640px){.row{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff}
+  header,main,.bar,#result{display:none!important}
+  #printArea{display:block;font-size:11.5pt;color:#000}
+  #printArea h1{font-size:16pt;margin:0 0 2px}
+  #printArea h2{font-size:12pt;border-bottom:1px solid #000;margin:14px 0 6px;padding-bottom:2px}
+  #printArea table{width:100%;border-collapse:collapse}
+  #printArea td{vertical-align:top;padding:3px 6px 3px 0}
+  #printArea td.k{width:38%;font-weight:600}
+  #printArea .big{border:2px solid #000;padding:8px;margin:8px 0;font-weight:600}
+  #printArea .sig{margin-top:26px;display:flex;gap:30px}
+  #printArea .sig div{flex:1;border-top:1px solid #000;padding-top:3px;font-size:10pt}
+  #printArea .foot{margin-top:16px;font-size:9pt;color:#333}
+}
+</style>
+</head>
+<body>
+<header><strong>PowerReady Health</strong> &nbsp;·&nbsp; Individual Patient Emergency Plan Builder</header>
+<main>
+<div class="notice"><b>Privacy:</b> Everything you type stays in this browser tab. Nothing is sent to a server, saved or stored. Closing or refreshing the tab erases the form, so print the plans before you leave.<br><b>Clinical responsibility:</b> This tool formats information that agency clinicians enter. It does not give medical advice or guarantee regulatory compliance. Plans must be reviewed and approved by the agency's clinician.<br><b>Spanish patient copies:</b> Headings and instructions print in Spanish automatically. Type your own answers (addresses, instructions) in Spanish if the patient reads Spanish.</div>
+
+<form id="plan" autocomplete="off" novalidate>
+<fieldset><legend>1. Patient information</legend>
+<label class="req" for="p_name">Patient full name</label><input type="text" id="p_name">
+<label class="req" for="p_address">Home address</label><input type="text" id="p_address">
+<div class="row">
+<div><label class="req" for="p_phone">Patient telephone</label><input type="tel" id="p_phone"></div>
+<div><label class="req" for="p_lang">Preferred language</label><select id="p_lang"><option value="">Select…</option><option>English</option><option>Spanish</option><option>Other</option></select></div>
+</div>
+<label for="p_lang_other">If other, which language? (Arrange an interpreter to explain the plan.)</label><input type="text" id="p_lang_other">
+</fieldset>
+
+<fieldset><legend>2. Agency information</legend>
+<label class="req" for="a_name">Agency name</label><input type="text" id="a_name">
+<div class="row">
+<div><label class="req" for="a_phone">Agency 24-hour emergency telephone</label><input type="tel" id="a_phone"></div>
+<div><label class="req" for="a_clin">Assigned clinician</label><input type="text" id="a_clin"></div>
+</div>
+</fieldset>
+
+<fieldset><legend>3. Emergency contacts</legend>
+<div class="row">
+<div><label class="req" for="c1_name">Primary contact name</label><input type="text" id="c1_name"></div>
+<div><label for="c1_rel">Relationship</label><input type="text" id="c1_rel"></div>
+</div>
+<label class="req" for="c1_phone">Primary contact telephone</label><input type="tel" id="c1_phone">
+<div class="row">
+<div><label for="c2_name">Secondary contact name</label><input type="text" id="c2_name"></div>
+<div><label for="c2_phone">Secondary contact telephone</label><input type="tel" id="c2_phone"></div>
+</div>
+</fieldset>
+
+<fieldset><legend>4. Patient needs</legend>
+<label class="req" for="n_mob">Mobility</label>
+<select id="n_mob"><option value="">Select…</option><option value="indep">Walks independently</option><option value="assist">Walks with assistance or device</option><option value="wheel">Uses a wheelchair</option><option value="bed">Bedbound</option></select>
+<label for="n_comm">Communication needs (hearing, vision, speech)</label><textarea id="n_comm"></textarea>
+<label for="n_cog">Cognitive needs</label><textarea id="n_cog"></textarea>
+<label for="n_med">Medical assistance needs during an emergency</label><textarea id="n_med"></textarea>
+</fieldset>
+
+<fieldset><legend>5. Emergency risks for this home</legend>
+<label class="req">Select every risk that applies (at least one)</label>
+<div class="checks" id="risks">
+<label><input type="checkbox" value="fire"> Fire</label>
+<label><input type="checkbox" value="flood"> Flooding</label>
+<label><input type="checkbox" value="storm"> Severe weather / hurricane / tornado</label>
+<label><input type="checkbox" value="winter"> Winter storm</label>
+<label><input type="checkbox" value="heat"> Extreme heat</label>
+<label><input type="checkbox" value="power"> Power outage</label>
+</div>
+<label for="r_other">Other risks specific to this home</label><textarea id="r_other"></textarea>
+</fieldset>
+
+<fieldset><legend>6. Evacuation</legend>
+<label class="req" for="e_primary">Primary evacuation destination (name and address)</label><input type="text" id="e_primary">
+<label for="e_alt">Alternative destination</label><input type="text" id="e_alt">
+<label class="req" for="e_transport">Transportation arrangements</label><textarea id="e_transport"></textarea>
+<label for="e_when">When this patient should leave home (as directed by the clinician)</label><textarea id="e_when"></textarea>
+</fieldset>
+
+<fieldset><legend>7. Medical equipment</legend>
+<div id="equipWrap"></div>
+</fieldset>
+
+<fieldset><legend>8. Utility medical registration</legend>
+<div class="row">
+<div><label for="u_name">Electric utility company</label><input type="text" id="u_name"></div>
+<div><label for="u_phone">Utility telephone</label><input type="tel" id="u_phone"></div>
+</div>
+<div class="row">
+<div><label for="u_status" id="u_status_label">Registered in the utility's medical / life-support program?</label>
+<select id="u_status"><option value="">Select…</option><option value="yes">Yes, registered</option><option value="pending">Application pending</option><option value="no">No, not registered</option><option value="na">Not applicable</option></select></div>
+<div><label for="u_renew">Re-certification / renewal date</label><input type="date" id="u_renew"></div>
+</div>
+</fieldset>
+
+<fieldset><legend>9. Essential supplies</legend>
+<label for="s_meds">Medications (where the list and supply are kept)</label><textarea id="s_meds"></textarea>
+<label for="s_supplies">Medical supplies to take or keep on hand</label><textarea id="s_supplies"></textarea>
+<label for="s_prov">Emergency provisions (water, food, lighting, phone charger)</label><textarea id="s_prov"></textarea>
+</fieldset>
+
+<fieldset><legend>10. Communication during an emergency</legend>
+<label class="req" for="m_how">How the patient or caregiver will contact the agency</label><textarea id="m_how"></textarea>
+<label for="m_shelter">Instructions if the patient stays home (shelter in place)</label><textarea id="m_shelter"></textarea>
+</fieldset>
+
+<fieldset><legend>11. Acknowledgment</legend>
+<div class="row">
+<div><label class="req" for="k_with">Plan discussed with (patient or caregiver name)</label><input type="text" id="k_with"></div>
+<div><label class="req" for="k_date">Date discussed</label><input type="date" id="k_date"></div>
+</div>
+<p style="font-size:13px;color:var(--muted);margin:8px 0 0">Signature lines for the patient/caregiver and clinician appear on both printed copies.</p>
+</fieldset>
+
+<fieldset><legend>12. Documentation</legend>
+<div class="checks">
+<label><input type="checkbox" id="d_home"> <span class="req">Patient copy left in the home</span></label>
+<label><input type="checkbox" id="d_file"> <span class="req">Agency copy filed in the comprehensive assessment</span></label>
+</div>
+<label class="req" for="d_review">Next plan review date</label><input type="date" id="d_review">
+</fieldset>
+</form>
+</main>
+
+<div id="result" aria-live="polite"></div>
+<div class="bar">
+<button type="button" id="btnCheck" class="secondary">Check plan</button>
+<button type="button" id="btnAgency">Print agency copy</button>
+<button type="button" id="btnPatient">Print patient copy</button>
+<button type="button" id="btnClear" class="secondary">Clear form</button>
+</div>
+<div id="printArea"></div>
+
+<script>
+(function(){
+"use strict";
+var EQUIP_ROWS=3;
+var wrap=document.getElementById("equipWrap");
+var html="";
+for(var i=1;i<=EQUIP_ROWS;i++){
+  html+='<div class="equip"><div class="row"><div><label for="q'+i+'_type">Equipment '+i+'</label><input type="text" id="q'+i+'_type" placeholder="e.g. oxygen concentrator"></div>'+
+  '<div><label for="q'+i+'_elec">Needs electricity?</label><select id="q'+i+'_elec"><option value="">Select…</option><option value="yes">Yes</option><option value="no">No</option></select></div></div>'+
+  '<div class="row"><div><label for="q'+i+'_sup">Supplier and telephone</label><input type="text" id="q'+i+'_sup"></div>'+
+  '<div><label for="q'+i+'_backup">Backup power arrangement (confirmed with supplier)</label><input type="text" id="q'+i+'_backup"></div></div></div>';
+}
+wrap.innerHTML=html;
+
+function v(id){var el=document.getElementById(id);return el?String(el.value||"").trim():"";}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+var REQUIRED=[
+ ["p_name","Patient full name"],["p_address","Home address"],["p_phone","Patient telephone"],["p_lang","Preferred language"],
+ ["a_name","Agency name"],["a_phone","Agency emergency telephone"],["a_clin","Assigned clinician"],
+ ["c1_name","Primary contact name"],["c1_phone","Primary contact telephone"],
+ ["n_mob","Mobility"],["e_primary","Primary evacuation destination"],["e_transport","Transportation arrangements"],
+ ["m_how","How the patient will contact the agency"],["k_with","Plan discussed with"],["k_date","Date discussed"],["d_review","Next plan review date"]
+];
+
+function anyElectric(){for(var i=1;i<=EQUIP_ROWS;i++){if(v("q"+i+"_elec")==="yes")return true;}return false;}
+
+function check(){
+  var missing=[];
+  document.querySelectorAll(".missing").forEach(function(el){el.classList.remove("missing");});
+  REQUIRED.forEach(function(r){if(!v(r[0])){missing.push(r[1]);document.getElementById(r[0]).classList.add("missing");}});
+  if(v("p_lang")==="Other"&&!v("p_lang_other")){missing.push("Name of the other preferred language");document.getElementById("p_lang_other").classList.add("missing");}
+  if(!document.querySelectorAll("#risks input:checked").length){missing.push("At least one emergency risk");document.getElementById("risks").classList.add("missing");}
+  if(anyElectric()){
+    if(!v("u_status")){missing.push("Utility registration status (electric equipment listed)");document.getElementById("u_status").classList.add("missing");}
+    for(var i=1;i<=EQUIP_ROWS;i++){if(v("q"+i+"_elec")==="yes"&&!v("q"+i+"_backup")){missing.push("Backup power arrangement for equipment "+i);document.getElementById("q"+i+"_backup").classList.add("missing");}}
+  }
+  if(!document.getElementById("d_home").checked)missing.push("Confirm patient copy left in the home");
+  if(!document.getElementById("d_file").checked)missing.push("Confirm agency copy filed");
+  var box=document.getElementById("result");
+  if(missing.length){
+    box.innerHTML='<div class="err"><b>'+missing.length+' item(s) missing:</b><br>'+missing.map(esc).join("<br>")+'</div>';
+  }else{
+    box.innerHTML='<div class="ok"><b>All required items are complete.</b> Review the content, then print both copies.</div>';
+  }
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  return missing.length===0;
+}
+
+var T={
+ en:{title:"Individual Emergency Plan",sub:"Keep this plan where you and your caregivers can find it.",
+  call911:"In a life-threatening emergency, call 911.",
+  callAgency:"For help from your home health agency in an emergency, call:",
+  s1:"Patient",s2:"Agency",s3:"Emergency contacts",s4:"Patient needs",s5:"Emergency risks for this home",s6:"Evacuation",s7:"Medical equipment",s8:"Utility medical registration",s9:"Essential supplies",s10:"Communication during an emergency",s11:"Acknowledgment",s12:"Agency documentation",
+  name:"Name",address:"Address",phone:"Telephone",lang:"Preferred language",agency:"Agency",agencyPhone:"24-hour emergency telephone",clin:"Assigned clinician",
+  primary:"Primary contact",secondary:"Secondary contact",mob:"Mobility",comm:"Communication needs",cog:"Cognitive needs",med:"Medical assistance needs",
+  otherRisks:"Other risks",ePrimary:"Primary destination",eAlt:"Alternative destination",eTrans:"Transportation",eWhen:"When to leave home",
+  equip:"Equipment",elec:"Needs electricity",sup:"Supplier",backup:"Backup power",
+  util:"Utility company",uPhone:"Utility telephone",uStatus:"Registration status",uRenew:"Re-certification date",
+  meds:"Medications",supplies:"Medical supplies",prov:"Emergency provisions",how:"How to contact the agency",shelter:"If staying home",
+  discussed:"Plan discussed with",date:"Date",sigP:"Patient or caregiver signature",sigC:"Clinician signature",
+  home:"Patient copy left in the home",filed:"Agency copy filed in comprehensive assessment",review:"Next review date",yes:"Yes",no:"No",
+  mobV:{indep:"Walks independently",assist:"Walks with assistance or device",wheel:"Uses a wheelchair",bed:"Bedbound"},
+  riskV:{fire:"Fire",flood:"Flooding",storm:"Severe weather / hurricane / tornado",winter:"Winter storm",heat:"Extreme heat",power:"Power outage"},
+  statusV:{yes:"Registered",pending:"Application pending",no:"Not registered",na:"Not applicable"},
+  langV:{English:"English",Spanish:"Spanish",Other:"Other"},
+  agencyCopy:"AGENCY COPY",patientCopy:"PATIENT COPY",foot:"Prepared by the agency named above. This plan does not replace instructions from your doctor, nurse or equipment supplier."},
+ es:{title:"Plan de emergencia individual",sub:"Guarde este plan donde usted y sus cuidadores puedan encontrarlo.",
+  call911:"En una emergencia que ponga en peligro la vida, llame al 911.",
+  callAgency:"Para recibir ayuda de su agencia de atención médica en el hogar durante una emergencia, llame al:",
+  s1:"Paciente",s2:"Agencia",s3:"Contactos de emergencia",s4:"Necesidades del paciente",s5:"Riesgos de emergencia en este hogar",s6:"Evacuación",s7:"Equipo médico",s8:"Registro médico con la compañía eléctrica",s9:"Suministros esenciales",s10:"Comunicación durante una emergencia",s11:"Confirmación",s12:"Documentación de la agencia",
+  name:"Nombre",address:"Dirección",phone:"Teléfono",lang:"Idioma preferido",agency:"Agencia",agencyPhone:"Teléfono de emergencia las 24 horas",clin:"Profesional clínico asignado",
+  primary:"Contacto principal",secondary:"Contacto secundario",mob:"Movilidad",comm:"Necesidades de comunicación",cog:"Necesidades cognitivas",med:"Necesidades de asistencia médica",
+  otherRisks:"Otros riesgos",ePrimary:"Destino principal",eAlt:"Destino alternativo",eTrans:"Transporte",eWhen:"Cuándo salir del hogar",
+  equip:"Equipo",elec:"Necesita electricidad",sup:"Proveedor",backup:"Energía de respaldo",
+  util:"Compañía eléctrica",uPhone:"Teléfono de la compañía eléctrica",uStatus:"Estado del registro",uRenew:"Fecha de renovación",
+  meds:"Medicamentos",supplies:"Suministros médicos",prov:"Provisiones de emergencia",how:"Cómo comunicarse con la agencia",shelter:"Si se queda en casa",
+  discussed:"Plan revisado con",date:"Fecha",sigP:"Firma del paciente o cuidador",sigC:"Firma del profesional clínico",
+  home:"Copia del paciente dejada en el hogar",filed:"Copia de la agencia archivada",review:"Próxima revisión",yes:"Sí",no:"No",
+  mobV:{indep:"Camina sin ayuda",assist:"Camina con ayuda o con un dispositivo",wheel:"Usa silla de ruedas",bed:"Permanece en cama"},
+  riskV:{fire:"Incendio",flood:"Inundación",storm:"Clima severo / huracán / tornado",winter:"Tormenta de invierno",heat:"Calor extremo",power:"Corte de electricidad"},
+  statusV:{yes:"Registrado",pending:"Solicitud pendiente",no:"No registrado",na:"No aplica"},
+  langV:{English:"Inglés",Spanish:"Español",Other:"Otro"},
+  agencyCopy:"COPIA DE LA AGENCIA",patientCopy:"COPIA DEL PACIENTE",foot:"Preparado por la agencia indicada arriba. Este plan no reemplaza las instrucciones de su médico, enfermera o proveedor de equipo."}
+};
+
+function row(k,val){return val?'<tr><td class="k">'+esc(k)+'</td><td>'+esc(val)+'</td></tr>':"";}
+function fmtDate(d,lang){if(!d)return"";var p=d.split("-");return lang==="es"?p[2]+"/"+p[1]+"/"+p[0]:p[1]+"/"+p[2]+"/"+p[0];}
+
+function build(lang,copy){
+  var t=T[lang],o=[];
+  var langVal=v("p_lang")==="Other"?v("p_lang_other"):(t.langV[v("p_lang")]||"");
+  o.push('<h1>'+esc(t.title)+'</h1><div>'+esc(copy==="agency"?t.agencyCopy:t.patientCopy)+' · '+esc(t.sub)+'</div>');
+  o.push('<div class="big">'+esc(t.call911)+'<br>'+esc(t.callAgency)+' '+esc(v("a_phone"))+'</div>');
+  o.push('<h2>'+t.s1+'</h2><table>'+row(t.name,v("p_name"))+row(t.address,v("p_address"))+row(t.phone,v("p_phone"))+row(t.lang,langVal)+'</table>');
+  o.push('<h2>'+t.s2+'</h2><table>'+row(t.agency,v("a_name"))+row(t.agencyPhone,v("a_phone"))+row(t.clin,v("a_clin"))+'</table>');
+  var c1=[v("c1_name"),v("c1_rel")?"("+v("c1_rel")+")":"",v("c1_phone")].filter(Boolean).join(" ");
+  var c2=[v("c2_name"),v("c2_phone")].filter(Boolean).join(" ");
+  o.push('<h2>'+t.s3+'</h2><table>'+row(t.primary,c1)+row(t.secondary,c2)+'</table>');
+  o.push('<h2>'+t.s4+'</h2><table>'+row(t.mob,t.mobV[v("n_mob")]||"")+row(t.comm,v("n_comm"))+row(t.cog,v("n_cog"))+row(t.med,v("n_med"))+'</table>');
+  var risks=Array.prototype.map.call(document.querySelectorAll("#risks input:checked"),function(c){return t.riskV[c.value];}).join(", ");
+  o.push('<h2>'+t.s5+'</h2><table>'+row(t.s5,risks)+row(t.otherRisks,v("r_other"))+'</table>');
+  o.push('<h2>'+t.s6+'</h2><table>'+row(t.ePrimary,v("e_primary"))+row(t.eAlt,v("e_alt"))+row(t.eTrans,v("e_transport"))+row(t.eWhen,v("e_when"))+'</table>');
+  var eq="";
+  for(var i=1;i<=EQUIP_ROWS;i++){
+    if(!v("q"+i+"_type"))continue;
+    var el=v("q"+i+"_elec");
+    eq+=row(t.equip+" "+i,v("q"+i+"_type"))+row(t.elec,el?(el==="yes"?t.yes:t.no):"")+row(t.sup,v("q"+i+"_sup"))+row(t.backup,v("q"+i+"_backup"));
+  }
+  if(eq)o.push('<h2>'+t.s7+'</h2><table>'+eq+'</table>');
+  var ut=row(t.util,v("u_name"))+row(t.uPhone,v("u_phone"))+row(t.uStatus,t.statusV[v("u_status")]||"")+row(t.uRenew,fmtDate(v("u_renew"),lang));
+  if(ut)o.push('<h2>'+t.s8+'</h2><table>'+ut+'</table>');
+  var su=row(t.meds,v("s_meds"))+row(t.supplies,v("s_supplies"))+row(t.prov,v("s_prov"));
+  if(su)o.push('<h2>'+t.s9+'</h2><table>'+su+'</table>');
+  o.push('<h2>'+t.s10+'</h2><table>'+row(t.how,v("m_how"))+row(t.shelter,v("m_shelter"))+'</table>');
+  o.push('<h2>'+t.s11+'</h2><table>'+row(t.discussed,v("k_with"))+row(t.date,fmtDate(v("k_date"),lang))+'</table>');
+  o.push('<div class="sig"><div>'+esc(t.sigP)+'</div><div>'+esc(t.sigC)+'</div><div>'+esc(t.date)+'</div></div>');
+  if(copy==="agency"){
+    o.push('<h2>'+t.s12+'</h2><table>'+row(t.home,document.getElementById("d_home").checked?t.yes:t.no)+row(t.filed,document.getElementById("d_file").checked?t.yes:t.no)+row(t.review,fmtDate(v("d_review"),lang))+'</table>');
+  }
+  o.push('<div class="foot">'+esc(t.foot)+'</div>');
+  return o.join("");
+}
+
+function doPrint(copy){
+  if(!check()&&!confirm("Some required items are missing. Print anyway?"))return;
+  var lang="en";
+  if(copy==="patient"&&v("p_lang")==="Spanish")lang="es";
+  if(copy==="patient"&&v("p_lang")==="Other"){alert("The patient copy will print in English. Use an interpreter to explain the plan in the patient's language.");}
+  document.getElementById("printArea").innerHTML=build(lang,copy);
+  window.print();
+}
+
+document.getElementById("btnCheck").addEventListener("click",check);
+document.getElementById("btnAgency").addEventListener("click",function(){doPrint("agency");});
+document.getElementById("btnPatient").addEventListener("click",function(){doPrint("patient");});
+document.getElementById("btnClear").addEventListener("click",function(){
+  if(confirm("Erase everything on this form?")){document.getElementById("plan").reset();document.getElementById("result").innerHTML="";document.getElementById("printArea").innerHTML="";document.querySelectorAll(".missing").forEach(function(el){el.classList.remove("missing");});window.scrollTo(0,0);}
+});
+window.addEventListener("afterprint",function(){document.getElementById("printArea").innerHTML="";});
+window.addEventListener("beforeunload",function(e){if(v("p_name")){e.preventDefault();e.returnValue="";}});
+})();
+</script>
+</body>
+</html>
